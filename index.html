@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>PetriBox Demo Video</title>
+<style>
+body { font-family: Arial, sans-serif; background: #f7f7f7; color: #222; text-align: center; }
+.status { margin: 15px auto; padding: 15px; border: 2px solid #444; border-radius: 5px; width: 200px; }
+.on { color: green; font-weight: bold; }
+.off { color: red; font-weight: bold; }
+</style>
+</head>
+<body>
+<h1>PetriBox Demo</h1>
+<div class="status">Heater: <span id="heater">OFF</span></div>
+<div class="status">Fan: <span id="fan">OFF</span></div>
+<div class="status">Sample: <span id="sample">At Risk</span></div>
+<button id="startDemo">Start Demo Sequence</button>
+
+<script>
+const heaterEl = document.getElementById("heater")
+const fanEl = document.getElementById("fan")
+const sampleEl = document.getElementById("sample")
+const startBtn = document.getElementById("startDemo")
+
+function setStatus(heater, fan, sample) {
+    heaterEl.textContent = heater ? "ON" : "OFF"
+    heaterEl.className = heater ? "on" : "off"
+    fanEl.textContent = fan ? "ON" : "OFF"
+    fanEl.className = fan ? "on" : "off"
+    sampleEl.textContent = sample
+}
+
+// Demo sequence for video 1
+function runDemo() {
+    let step = 0
+    setStatus(1, 0, "Safe") // Pre-heat
+    const interval = setInterval(() => {
+        step++
+        if (step === 5) setStatus(1, 0, "Safe") // Box opened briefly, still safe
+        if (step === 10) setStatus(0, 1, "At Risk") // Temp out of range, fan kicks in
+        if (step === 20) setStatus(0, 1, "Destroyed") // Sample destroyed after 20s
+        if (step === 25) clearInterval(interval)
+    }, 1000) // each step = 1 second
+}
+
+startBtn.addEventListener("click", () => runDemo())
+</script>
+</body>
+</html>
